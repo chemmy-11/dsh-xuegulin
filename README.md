@@ -164,11 +164,11 @@ A：这是已修的问题：本插件的同源门曾把 `sec-fetch-mode` 误当�
 **Q：桌面端请求返回 401（不是 403）？**
 A：这是另一条路径，两件事别混：
 （1）**0.1.x**：同源门误判 → **403**（上面那条；响应体回显 `seen` 所见标记）；
-（2）**0.2.0-rc.1**：宿主**兼容门**按 peer 范围判定本插件不可用 → **整包拒装**（`insert: nautilus` 不进组合），
+（2）**0.2.x**：宿主**兼容门**按 peer 范围判定本插件不可用 → **整包拒装**（`insert: nautilus` 不进组合），
 症状是**本该已注册的 `/api/nautilus/*` 路径返回 401 裸文本 `unauthorized`**，且工具与采集一起消失。
 注意：**未知路径**（如 `/api/nautilus/nope`，乃至别的插件的 `/api/pet/nope`）的 401 只是连接层 `/api` 前缀兜底，
 **任何插件都一样**，**不能**用它判断本插件是否注册。
-**修法 = 升级本插件**（peer 已覆盖 `0.2.0-rc.1`）；判据与证据见
+**修法 = 升级本插件**（peer 现覆盖 `0.2.0-rc.1` 与 `0.2.2-rc.5`，即整条 `0.2.x` 线）；判据与证据见
 [docs/2-dev/nautilus-dev-07-desktop-host.md](docs/2-dev/nautilus-dev-07-desktop-host.md)。
 
 **Q：为什么历史会话的工作区显示「未知工作区」？**
@@ -202,12 +202,16 @@ npm run check:deps && npm run check:exports && node .github/scripts/check-meta.m
 
 ### 兼容性
 
-- **当前主用宿主**：dsh **0.2.0-rc.1**（桌面端 **dsh-desktop 0.2.0-rc.1** 实测可用）；
-  也已实测 **0.1.5-rc.2**（稳定线）、**0.1.6-alpha.2**（并存安装 `dsh-next`）、**0.1.7-rc.1** 与桌面端 **0.1.7-rc.2**
-  （组件版本矩阵见 [dev-07](docs/2-dev/nautilus-dev-07-desktop-host.md)）。
+- **当前主用宿主**：dsh **0.2.2-rc.5**（2026-11-25 适配；本机以**同版本 CLI + 隔离 home 的 web profile 实例**完成活体验证，
+  桌面应用内未单独复验——见证据归档的「诚实边界」）；
+  历史实测：**0.2.0-rc.1**、**0.1.7-rc.1** 与桌面端 **0.1.7-rc.2**、**0.1.6-alpha.2**（并存安装 `dsh-next`）、
+  **0.1.5-rc.2**（稳定线）（组件版本矩阵见 [dev-07](docs/2-dev/nautilus-dev-07-desktop-host.md)）。
 - **宿主升级会先过一道兼容门**：宿主按 `package.json` 的 `@deepseek-ai/dsh*` peer 范围判定插件是否可用，
   不覆盖运行版本的 peer 会让插件**被整体拒装**（症状：路由 401、工具消失、面板不出现，且日志在桌面端被吞掉）。
-  升级 devDep 后**先跑 `npm run check:deps`**（R3 就是这条护栏）；peer 范围现覆盖 `0.1.1-rc.2 … 0.2.0-rc.1`。
+  升级 devDep 后**先跑 `npm run check:deps`**（R3 就是这条护栏）；peer 范围现覆盖 `0.1.1-rc.2 … 0.2.2-rc.5`。
+- **0.2.2-rc.5 适配结论：契约面未变，故本次没有业务代码改动。** 只抬了依赖锁定（devDep pin → `0.2.2-rc.5`）、
+  追加 peer 分支 `^0.2.2-rc.5`、清掉客户端构建白名单里两处已经消失的包名（成品字节完全不变），并留下证据归档。
+  逐项核对与实测读数见 [evidence-host-0.2.2-20261125.md](docs/2-dev/evidence-host-0.2.2-20261125.md)。
 - 依赖面与 peer 范围、宿主升级五步流程见 [CONTRIBUTING.md](CONTRIBUTING.md)「宿主版本适配」。
 
 ## 许可

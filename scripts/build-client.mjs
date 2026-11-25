@@ -62,9 +62,17 @@ await esbuild.build({
   banner: { js: banner },
   footer: { js: footer },
   define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production') },
+  // 这份 external 是**字面量白名单**：写错名字 esbuild 不会报错，只会在将来真的 import 它时
+  // 变成加载器里的模块缺失。2026-11-25 对宿主 0.2.2-rc.5 复核后修正两处死名：
+  //   · `@deepseek-ai/dsh-client-ui-slots`：包已不存在（slots 服务由 dsh-client-ui-renderer 提供）；
+  //   · `cordis`：非 scoped 包不在 dsh 安装闭包内（AGENTS §1，一律 `@deepseek-ai/cordis`）。
   external: [
     'react', 'react/jsx-runtime', 'react-dom', 'react-dom/client',
-    'cordis', '@deepseek-ai/dsh-client-ui-slots', '@deepseek-ai/dsh-client-ui-conversation/client',
+    '@deepseek-ai/cordis',
+    '@deepseek-ai/dsh-client-ui-renderer',
+    '@deepseek-ai/dsh-client-ui-layout/client',
+    '@deepseek-ai/dsh-client-ui-sidebar/client',
+    '@deepseek-ai/dsh-client-ui-conversation/client',
   ],
 })
 console.log('build-client: lib/client.js written (esbuild)')

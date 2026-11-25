@@ -173,12 +173,12 @@ A: That was a fixed bug: the same-origin gate used to treat `sec-fetch-mode` as 
 **Q: Desktop requests return 401 rather than 403?**
 A: That is a different path — do not conflate the two:
 (1) **0.1.x**: the same-origin gate misjudged the request → **403** (the case above; the body echoes the markers it saw via `seen`);
-(2) **0.2.0-rc.1**: the host **compatibility gate** decides this plugin is unavailable from its peer ranges → the **whole plugin is denied**
+(2) **0.2.x**: the host **compatibility gate** decides this plugin is unavailable from its peer ranges → the **whole plugin is denied**
 (`insert: nautilus` never enters the composition), so a path that **should already be registered** returns a bare-text
 **401 `unauthorized`** under `/api/nautilus/*`, and the tool and collection disappear with it.
 Note: a **401 on an unknown path** (e.g. `/api/nautilus/nope`, or `/api/pet/nope` for another plugin) is just the connection layer’s
 `/api` prefix fallback — **identical for any plugin** — so it proves nothing about whether this plugin is registered.
-**The fix is to upgrade this plugin** (the peer range now covers `0.2.0-rc.1`); criteria and evidence in
+**The fix is to upgrade this plugin** (the peer range now covers `0.2.0-rc.1` and `0.2.2-rc.5`, i.e. the whole `0.2.x` line); criteria and evidence in
 [docs/2-dev/nautilus-dev-07-desktop-host.md](docs/2-dev/nautilus-dev-07-desktop-host.md).
 
 **Q: Why do historical sessions show "unknown workspace"?**
@@ -213,13 +213,18 @@ npm run check:deps && npm run check:exports && node .github/scripts/check-meta.m
 
 ### Compatibility
 
-- **Primary host in use**: dsh **0.2.0-rc.1** (the desktop app **dsh-desktop 0.2.0-rc.1** is verified working);
-  also tested on **0.1.5-rc.2** (stable line), **0.1.6-alpha.2** (side-by-side install `dsh-next`), **0.1.7-rc.1** and desktop **0.1.7-rc.2**
-  (component version matrix in [dev-07](docs/2-dev/nautilus-dev-07-desktop-host.md)).
+- **Primary host in use**: dsh **0.2.2-rc.5** (adapted 2026-11-25; live-verified on this machine with a **same-version CLI instance on an
+  isolated home + web profile** — the desktop app itself was not re-verified this round, see the "honest boundaries" in the evidence archive);
+  previously tested on **0.2.0-rc.1**, **0.1.7-rc.1** and desktop **0.1.7-rc.2**, **0.1.6-alpha.2** (side-by-side install `dsh-next`)
+  and **0.1.5-rc.2** (stable line) (component version matrix in [dev-07](docs/2-dev/nautilus-dev-07-desktop-host.md)).
 - **A host upgrade goes through a compatibility gate first**: the host checks this package's `@deepseek-ai/dsh*` peer ranges against the
   running version, and a range that does not cover it gets the plugin **denied wholesale** (routes 401, tool gone, no panel — and on the
   desktop the diagnostic is swallowed). Run `npm run check:deps` right after bumping the devDep; that is exactly what rule R3 guards.
-  The peer range now covers `0.1.1-rc.2 … 0.2.0-rc.1`.
+  The peer range now covers `0.1.1-rc.2 … 0.2.2-rc.5`.
+- **0.2.2-rc.5 adaptation: the contract surface did not change, so this round touches no product code.** Only the dependency lock moved
+  (devDep pin → `0.2.2-rc.5`), a `^0.2.2-rc.5` peer branch was appended, two package names that no longer exist were removed from the client
+  build allowlist (the emitted bundle is byte-identical), and evidence was archived. Item-by-item checks and measured readings:
+  [evidence-host-0.2.2-20261125.md](docs/2-dev/evidence-host-0.2.2-20261125.md).
 - The dependency surface, peer ranges and the five-step host upgrade flow live in [CONTRIBUTING.md](CONTRIBUTING.md) ("host version adaptation").
 
 ## License
